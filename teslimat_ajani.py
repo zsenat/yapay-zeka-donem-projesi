@@ -41,13 +41,13 @@ def yollari_oku(dosya):
         for satir in csv.DictReader(f):
             a, b, km = satir["a"], satir["b"], float(satir["km"])
             graf.setdefault(a, {})[b] = km
-            graf.setdefault(b, {})[a] = km   # ters yön
+            graf.setdefault(b, {})[a] = km  
     return graf
 
 
 
 def haversine(k1, k2):
-    R = 6371.0  # Dünya yarıçapı (km)
+    R = 6371.0  
     enlem1, boylam1 = math.radians(k1[0]), math.radians(k1[1])
     enlem2, boylam2 = math.radians(k2[0]), math.radians(k2[1])
     d_enlem = enlem2 - enlem1
@@ -57,20 +57,19 @@ def haversine(k1, k2):
 
 
 def a_yildiz(graf, baslangic, hedef, h):
-    # Sıradaki eleman: (f, düğüm adı, g, yol)
-    # f eşitse heapq ikinci alana (ad) bakar -> alfabetik sıra
+
     sinir = [(h(baslangic), baslangic, 0.0, [baslangic])]
-    acilanlar = []          # açılma sırası
+    acilanlar = []          
     en_iyi_g = {baslangic: 0.0}
 
     while sinir:
         f, dugum, g, yol = heapq.heappop(sinir)
 
-        if dugum in acilanlar:      # daha önce açıldıysa atla
+        if dugum in acilanlar:      
             continue
         acilanlar.append(dugum)
 
-        if dugum == hedef:          # hedef testi düğüm AÇILIRKEN
+        if dugum == hedef:          
             return yol, round(g, 2), acilanlar
 
         for komsu, km in graf[dugum].items():
@@ -79,7 +78,7 @@ def a_yildiz(graf, baslangic, hedef, h):
                 en_iyi_g[komsu] = yeni_g
                 heapq.heappush(sinir, (yeni_g + h(komsu), komsu, yeni_g, yol + [komsu]))
 
-    return None, float("inf"), acilanlar   # yol yok
+    return None, float("inf"), acilanlar  
 
 
 def tur_uzunlugu(birey, mesafe, depo):
@@ -213,10 +212,6 @@ def ornekshehir_testi():
 def kendi_haritam():
     koordinat = noktalari_oku("noktalar.csv")
     graf = yollari_oku("yollar.csv")
-
-    # Veri kontrolü: her yolun km'si iki ucu arasındaki kuş uçuşu mesafeden
-    # küçük olmamalı. Küçükse haversine sezgiseli kabul edilebilir olmaz ve
-    # A* en kısa yolu garanti edemez.
     sorun = 0
     for a in graf:
         for b, km in graf[a].items():
@@ -318,7 +313,7 @@ def grafikleri_ciz(koordinat, graf, mesafe):
         plt.scatter(boylam, enlem, s=80, color=renk, edgecolor="black", zorder=3)
         plt.text(boylam + 0.0004, enlem + 0.0004, ad, fontsize=9, zorder=5,
                  bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.75))
-    for i, ad in enumerate(birey, start=1):     # teslim sırası numaraları
+    for i, ad in enumerate(birey, start=1):     
         enlem, boylam = koordinat[ad]
         plt.text(boylam - 0.0011, enlem - 0.0008, str(i), fontsize=10, color="tab:red", fontweight="bold", zorder=5)
     plt.xlabel("Boylam")
